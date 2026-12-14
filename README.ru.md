@@ -4,7 +4,7 @@
 плагинов. Это патч к исходникам
 [caelestia-kde/caelestia](https://github.com/caelestia-kde/caelestia) версии
 **v2.8.0** (`f2c96d6`) и небольшой root-хелпер, нужный для функции
-«хот-спот без разрыва Wi-Fi».
+«хот-спот без разрыва Wi-Fi». Обсуждение в upstream: https://github.com/caelestia-kde/caelestia/issues/1564
 
 ![Страница курсора в Nexus](docs/screenshots/nexus-cursor.png)
 
