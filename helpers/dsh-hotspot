@@ -1,0 +1,257 @@
+#!/bin/bash
+# Concurrent Wi-Fi hotspot for Całestia.
+#
+# NetworkManager's AP mode takes the whole Wi-Fi device and drops the station
+# link. This helper keeps wlan0 associated and runs the hotspot on a second,
+# virtual AP interface (ap0) on the station's own channel, which iwlwifi
+# supports (`#{ managed } <= 1, #{ AP } <= 1, #channels <= 1`).
+#
+#   dsh-hotspot on [ssid] [password]   start (empty password = open network)
+#   dsh-hotspot off                    stop
+#   dsh-hotspot status                 human readable state
+#   dsh-hotspot json                   machine readable state for the shell
+#   dsh-hotspot supported              exit 0 when the driver can do AP+STA
+#
+# Mutating commands need root.
+set -euo pipefail
+if [ "${DSH_HOTSPOT_DEBUG:-0}" = "1" ]; then set -x; fi
+
+AP_IF=ap0
+ADDR=${DSH_HOTSPOT_ADDR:-10.42.0.1}
+DEFAULT_SSID=${DSH_HOTSPOT_SSID:-dsh}
+DEFAULT_PSK=${DSH_HOTSPOT_PSK:-}
+RUN=/run/dsh-hotspot
+STATE=/var/lib/dsh-hotspot
+LAN_NAME=dsh.local
+
+usage() { echo "usage: $0 on [ssid] [password] | off | status | json | supported" >&2; exit 64; }
+die() { echo "dsh-hotspot: $*" >&2; exit 1; }
+require_root() { [ "$(id -u)" -eq 0 ] || die "run as root: sudo $0 $*"; }
+take_lock() { exec 9>/run/dsh-hotspot.lock; flock -w 60 9 || die "another hotspot operation is already running"; }
+
+sta_if() {
+    local i
+    for i in $(iw dev 2>/dev/null | awk '/^\tInterface /{print $2}'); do
+        [ "$i" = "$AP_IF" ] && continue
+        if iw dev "$i" info 2>/dev/null | awk '/^\tssid /{found=1} END{exit !found}'; then
+            printf '%s\n' "$i"
+            return 0
+        fi
+    done
+    return 1
+}
+ap_running() {
+    [ -e "/sys/class/net/$AP_IF" ] || return 1
+    [ -f "$RUN/hostapd.pid" ] || return 1
+    kill -0 "$(cat "$RUN/hostapd.pid" 2>/dev/null)" 2>/dev/null
+}
+ap_ssid() { iw dev "$AP_IF" info 2>/dev/null | awk '/^\tssid /{print $2; exit}'; }
+remove_ap_if() {
+    [ -e "/sys/class/net/$AP_IF" ] || return 0
+    nmcli device set "$AP_IF" managed no 2>/dev/null || true
+    ip link set dev "$AP_IF" down 2>/dev/null || true
+    iw dev "$AP_IF" del 2>/dev/null || ip link del "$AP_IF" 2>/dev/null || true
+}
+# NetworkManager must never adopt ap0: it would switch the vif to station mode
+# and hold it busy.
+ensure_nm_ignores_ap() {
+    local conf=/etc/NetworkManager/conf.d/99-dsh-hotspot.conf
+    [ -f "$conf" ] && return 0
+    mkdir -p /etc/NetworkManager/conf.d
+    printf '%s\n' '[keyfile]' "unmanaged-devices=interface-name:$AP_IF" >"$conf"
+    timeout 15 nmcli general reload conf >/dev/null 2>&1 || true
+}
+json_escape() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+
+stop_instance() {
+    if [ -f "$RUN/hostapd.pid" ]; then kill "$(cat "$RUN/hostapd.pid")" 2>/dev/null || true; fi
+    pkill -f "hostapd .*$RUN/hostapd.conf" 2>/dev/null || true
+    if [ -f "$RUN/dnsmasq.pid" ]; then kill "$(cat "$RUN/dnsmasq.pid")" 2>/dev/null || true; fi
+    pkill -f "dnsmasq .*$RUN/dnsmasq.conf" 2>/dev/null || true
+    rm -f "$RUN/hostapd.pid" "$RUN/dnsmasq.pid"
+    sleep 1
+}
+
+on() {
+    local ssid=${1:-} psk=${2:-}
+    local wlan chan freq hw base iprefix
+    [ -n "$ssid" ] || ssid=$DEFAULT_SSID
+    ssid=${ssid//$'\n'/ }
+    [ -n "$ssid" ] || die "the hotspot name must not be empty"
+    [ -z "$psk" ] || [ "${#psk}" -ge 8 ] || die "the hotspot password must be at least 8 characters, or empty for an open network"
+
+    require_root on
+    take_lock
+    wlan=$(sta_if) || true
+    [ -n "$wlan" ] || die "no Wi-Fi station connection: connect to a network first"
+    command -v hostapd >/dev/null || { echo "installing hostapd..."; pacman -S --noconfirm --needed hostapd >/dev/null || die "hostapd install failed"; }
+
+    chan=$(iw dev "$wlan" info | awk '/channel /{print $2}' | head -n1)
+    freq=$(iw dev "$wlan" info | awk '/channel /{f=$3; gsub(/[^0-9]/,"",f); print f}' | head -n1)
+    [ -n "${chan:-}" ] || die "$wlan is not associated yet"
+    [ -n "${freq:-}" ] || die "cannot read the station's frequency"
+    if [ "$freq" -lt 3000 ]; then hw=g; else hw=a; fi
+
+    stop_instance
+    ensure_nm_ignores_ap
+    if [ -e "/sys/class/net/$AP_IF" ]; then
+        # A stale interface may have been left in station mode; recreate it as AP.
+        if [ "$(iw dev "$AP_IF" info 2>/dev/null | awk '/^\ttype /{print $2; exit}')" != "AP" ]; then
+            remove_ap_if
+        fi
+    fi
+    if [ -e "/sys/class/net/$AP_IF" ] && [ "$(iw dev "$AP_IF" info 2>/dev/null | awk '/^\ttype /{print $2; exit}')" != "AP" ]; then
+        die "$AP_IF is stuck outside AP mode; reboot or remove it manually"
+    fi
+    if [ ! -e "/sys/class/net/$AP_IF" ]; then
+        iw dev "$wlan" interface add "$AP_IF" type __ap || die "the driver refused a second AP interface"
+        base=$(cat "/sys/class/net/$wlan/address")
+        ip link set dev "$AP_IF" down
+        ip link set dev "$AP_IF" address "02${base:2}" 2>/dev/null || true
+    fi
+    ip link set dev "$AP_IF" down 2>/dev/null || true
+    ip addr flush dev "$AP_IF" 2>/dev/null || true
+    ip addr add "$ADDR/24" dev "$AP_IF"
+    ip link set dev "$AP_IF" up
+    nmcli device set "$AP_IF" managed no 2>/dev/null || true
+
+    mkdir -p "$RUN" "$STATE"
+    {
+        echo "interface=$AP_IF"
+        echo "driver=nl80211"
+        echo "ctrl_interface=$RUN/hostapd-ctrl"
+        echo "ssid=$ssid"
+        echo "hw_mode=$hw"
+        echo "channel=$chan"
+        echo "ieee80211n=1"
+        if [ -n "$psk" ]; then
+            echo "wpa=2"
+            echo "wpa_key_mgmt=WPA-PSK"
+            echo "rsn_pairwise=CCMP"
+            echo "wpa_passphrase=$psk"
+            echo "auth_algs=1"
+        fi
+    } >"$RUN/hostapd.conf"
+
+    iprefix=$(echo "$ADDR" | cut -d. -f1-3)
+    {
+        echo "bind-interfaces"
+        echo "interface=$AP_IF"
+        echo "listen-address=$ADDR"
+        echo "dhcp-range=$iprefix.10,$iprefix.50,255.255.255.0,12h"
+        echo "dhcp-option=3,$ADDR"
+        echo "dhcp-option=6,$ADDR"
+        echo "address=/$LAN_NAME/$ADDR"
+        echo "log-facility=$RUN/dnsmasq.log"
+    } >"$RUN/dnsmasq.conf"
+
+    # Close the lock fd: the daemons must not inherit (and keep) the flock.
+    if ! hostapd -B -P "$RUN/hostapd.pid" "$RUN/hostapd.conf" >"$RUN/hostapd-start.log" 2>&1 9>&-; then
+        tail -n 15 "$RUN/hostapd-start.log" >&2
+        stop_instance
+        die "hostapd could not start the access point"
+    fi
+    if ! dnsmasq --conf-file="$RUN/dnsmasq.conf" --pid-file="$RUN/dnsmasq.pid" 9>&-; then
+        stop_instance
+        die "dnsmasq could not start DHCP/DNS"
+    fi
+
+    if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; then
+        ufw allow in on "$AP_IF" comment 'dsh hotspot' >/dev/null 2>&1 || true
+        ufw route allow in on "$AP_IF" out on "$wlan" comment 'dsh hotspot NAT' >/dev/null 2>&1 || true
+    fi
+
+    cat /proc/sys/net/ipv4/ip_forward >"$STATE/ip_forward" 2>/dev/null || true
+    echo 1 >/proc/sys/net/ipv4/ip_forward
+    iptables -t nat -C POSTROUTING -o "$wlan" -s "$iprefix.0/24" -j MASQUERADE 2>/dev/null \
+        || iptables -t nat -A POSTROUTING -o "$wlan" -s "$iprefix.0/24" -j MASQUERADE
+    iptables -C FORWARD -i "$AP_IF" -o "$wlan" -j ACCEPT 2>/dev/null \
+        || iptables -A FORWARD -i "$AP_IF" -o "$wlan" -j ACCEPT
+    iptables -C FORWARD -i "$wlan" -o "$AP_IF" -m state --state RELATED,ESTABLISHED -j ACCEPT 2>/dev/null \
+        || iptables -A FORWARD -i "$wlan" -o "$AP_IF" -m state --state RELATED,ESTABLISHED -j ACCEPT
+
+    printf '%s\n' "$wlan" >"$STATE/sta_if"
+    printf '%s\n' "$iprefix" >"$STATE/iprefix"
+    echo "hotspot up: ssid=$ssid ap=$AP_IF ($ADDR) on channel $chan; station $wlan stays connected"
+}
+
+off() {
+    require_root off
+    take_lock
+    local wlan iprefix
+    wlan=$(cat "$STATE/sta_if" 2>/dev/null || sta_if || true)
+    iprefix=$(cat "$STATE/iprefix" 2>/dev/null || echo 10.42.0)
+    stop_instance
+    if [ -n "${wlan:-}" ]; then
+        iptables -t nat -D POSTROUTING -o "$wlan" -s "$iprefix.0/24" -j MASQUERADE 2>/dev/null || true
+        iptables -D FORWARD -i "$AP_IF" -o "$wlan" -j ACCEPT 2>/dev/null || true
+        iptables -D FORWARD -i "$wlan" -o "$AP_IF" -m state --state RELATED,ESTABLISHED -j ACCEPT 2>/dev/null || true
+        if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; then
+            ufw delete allow in on "$AP_IF" >/dev/null 2>&1 || true
+            ufw delete route allow in on "$AP_IF" out on "$wlan" >/dev/null 2>&1 || true
+        fi
+    fi
+    remove_ap_if
+    if [ -f "$STATE/ip_forward" ]; then
+        cat "$STATE/ip_forward" >/proc/sys/net/ipv4/ip_forward 2>/dev/null || true
+        rm -f "$STATE/ip_forward"
+    fi
+    rm -f "$STATE/sta_if" "$STATE/iprefix"
+    rm -rf "$RUN"
+    echo "hotspot down"
+}
+
+status() {
+    echo "station: $(sta_if || echo none)"
+    if ap_running; then
+        echo "ap:      $AP_IF $(ip -4 -o addr show dev "$AP_IF" 2>/dev/null | awk '{print $4}' | head -n1) ssid=$(ap_ssid)"
+        echo "hostapd: $(cat "$RUN/hostapd.pid")"
+        echo "dnsmasq: $(cat "$RUN/dnsmasq.pid" 2>/dev/null || echo none)"
+    else
+        echo "ap:      not running"
+    fi
+    echo "mdns:    $(timeout 4 avahi-resolve -n "$LAN_NAME" 2>/dev/null | head -n1 || echo 'not published')"
+    echo "relay:   $(ss -tln 2>/dev/null | grep -q ':8080 ' && echo 'listening on 0.0.0.0:8080' || echo 'down')"
+}
+
+json() {
+    require_root json
+    if ap_running; then
+        printf '{"running":true,"ssid":"%s","addr":"%s"}\n' "$(json_escape "$(ap_ssid)")" "$ADDR"
+    else
+        printf '{"running":false,"ssid":"","addr":"%s"}\n' "$ADDR"
+    fi
+}
+
+supported() {
+    iw list 2>/dev/null | sed -n '/valid interface combinations/,/^$/p' | grep -q 'AP'
+}
+
+reset() {
+    require_root reset
+    take_lock
+    ensure_nm_ignores_ap
+    stop_instance
+    remove_ap_if
+    if [ -e "/sys/class/net/$AP_IF" ]; then
+        echo "ap0 is still present (in use by the driver); a reboot is needed" >&2
+        exit 1
+    fi
+    rm -rf "$RUN"
+    echo "hotspot state reset"
+}
+
+case "${1:-}" in
+    reset) reset ;;
+    on) shift
+        case $# in
+            0) on "$DEFAULT_SSID" "$DEFAULT_PSK" ;;
+            1) on "$1" "$DEFAULT_PSK" ;;
+            *) on "$1" "$2" ;;
+        esac ;;
+    off) off ;;
+    status) status ;;
+    json) json ;;
+    supported) supported ;;
+    *) usage ;;
+esac

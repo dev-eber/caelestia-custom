@@ -1,0 +1,5 @@
+# Allow the desktop account to run the hotspot helper without a password.
+# Replace USER with your login name (or use %wheel to allow the wheel group),
+# install as /etc/sudoers.d/90-caelestia-hotspot with mode 0440, then validate:
+#   sudo visudo -cf /etc/sudoers.d/90-caelestia-hotspot
+USER ALL=(root) NOPASSWD: /usr/local/sbin/dsh-hotspot
