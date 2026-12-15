@@ -1,0 +1,12 @@
+[Unit]
+Description=Fingerprint unlock listener for the lock screen
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/fprint-unlock-listener
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

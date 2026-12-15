@@ -1,0 +1,104 @@
+#!/bin/bash
+# Keep verifying fingerprints while the session is locked.
+#
+# The KDE lock screen makes a single fingerprint attempt when the screen locks and waits
+# only ~20 s for a finger; after that it stays on the password authenticator, so waking the
+# screen later and touching the sensor does nothing. This listener keeps a verify running
+# while the session is locked and unlocks every locked session of this user on a match.
+#
+# XDG_SESSION_ID is not guaranteed in a systemd user service, so resolve sessions through
+# logind instead.
+set -u
+user=$(id -un)
+
+state_dir="${XDG_CACHE_HOME:-$HOME/.cache}/caelestia"
+mkdir -p "$state_dir"
+
+# Publish whether this session has a usable, enrolled sensor for the lock screen UI. The
+# probe must not run while fprintd is busy (the greeter's PAM attempt, an enrollment, a
+# verify): a "device already claimed" answer used to be mistaken for "no sensor".
+publish_availability() {
+    local out i
+    for i in $(seq 1 15); do
+        if pgrep -x fprintd-enroll >/dev/null 2>&1; then
+            sleep 2
+            continue
+        fi
+        out=$(timeout 10 fprintd-list "$user" 2>&1 || true)
+        case "$out" in
+            *" - #"*) printf '1\n' > "$state_dir/fprint-available"; return 0 ;;
+            *"found 0 devices"*|*"not found"*) printf '0\n' > "$state_dir/fprint-available"; return 0 ;;
+            *"Authorization denied"*|*"already claimed"*|*"not available"*) ;;
+            *"found "*) printf '0\n' > "$state_dir/fprint-available"; return 0 ;;
+        esac
+        sleep 2
+    done
+    # Inconclusive: keep whatever the previous answer was rather than hiding the sensor.
+    return 0
+}
+
+user_sessions() {
+    loginctl list-sessions --no-legend 2>/dev/null | awk -v u="$user" '$3 == u { print $1 }'
+}
+
+locked_sessions() {
+    local s
+    for s in $(user_sessions); do
+        [ "$(loginctl show-session "$s" -p LockedHint --value 2>/dev/null)" = "yes" ] && echo "$s"
+    done
+}
+
+publish_availability
+
+while :; do
+    locked=$(locked_sessions)
+    if [ -z "$locked" ]; then
+        sleep 2
+        continue
+    fi
+
+    # Never fight an enrollment or the settings dialog for the sensor.
+    if pgrep -x fprintd-enroll >/dev/null 2>&1; then
+        sleep 2
+        continue
+    fi
+
+    out_file=$(mktemp)
+    timeout 40 fprintd-verify "$user" >"$out_file" 2>&1 &
+    verify_pid=$!
+
+    # A password unlock ends the lock while verify is still waiting for a finger. Stop it
+    # immediately: otherwise it keeps the fprintd claim for up to 40 s and the fingerprint
+    # enrollment dialog that opens right after unlocking hangs on "Device was already
+    # claimed".
+    while kill -0 "$verify_pid" 2>/dev/null; do
+        if [ -z "$(locked_sessions)" ]; then
+            kill "$verify_pid" 2>/dev/null
+            break
+        fi
+        sleep 0.5
+    done
+    wait "$verify_pid" 2>/dev/null
+    out=$(cat "$out_file")
+    rm -f "$out_file"
+
+    case "$out" in
+        *verify-match*)
+            # Let the lock screen morph into its success check before the session unlocks.
+            sleep 0.7
+            for s in $locked; do
+                loginctl unlock-session "$s" 2>/dev/null
+            done
+            sleep 1
+            ;;
+        # The vendor driver answers these at once when the session is dirty; retrying in a
+        # hot loop wedges the sensor ("Could not verify the integrity of the device"), so
+        # back off before the next attempt.
+        *verify-disconnected*|*verify-unknown-error*|*verify-unknown*)
+            sleep 3
+            ;;
+        *)
+            sleep 1
+            ;;
+    esac
+done

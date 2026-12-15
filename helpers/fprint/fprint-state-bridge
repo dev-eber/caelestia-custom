@@ -1,0 +1,36 @@
+#!/bin/bash
+# Publish fprintd verify results so the lock screen theme can react to a finger press.
+#
+# fprintd broadcasts VerifyStatus on the system bus; the lock screen itself never sees these
+# events (kscreenlocker kills its fingerprint worker before reporting), so the theme reads a
+# small state file instead. The state is "<name> <timestamp-ns>" so repeated failures still
+# look like new events to the theme.
+set -u
+state_dir="${XDG_CACHE_HOME:-$HOME/.cache}/caelestia"
+state_file="$state_dir/fprint-state"
+mkdir -p "$state_dir"
+
+publish() {
+    # Idle verify cycles report "verify-disconnected" several times a second, so a repeated
+    # idle is pointless. Failures and matches always get a new timestamp: the lock screen
+    # loops "type -> sensor -> failed read -> type" and every attempt must be visible.
+    if [ "$1" = "idle" ] && [ -f "$state_file" ]; then
+        current=$(cut -d' ' -f1 "$state_file" 2>/dev/null)
+        [ "$current" = "idle" ] && return
+    fi
+    printf '%s %s\n' "$1" "$(date +%s%N)" > "$state_file"
+}
+
+publish idle
+
+dbus-monitor --system "type='signal',interface='net.reactivated.Fprint.Device',member='VerifyStatus'" 2>/dev/null |
+while IFS= read -r line; do
+    case "$line" in
+        *'"verify-match"'*)                 publish matched ;;
+        *'"verify-no-match"'*)              publish failed ;;
+        *'"verify-retry-scan"'*)            publish failed ;;
+        *'"verify-finger-not-centered"'*)   publish failed ;;
+        *'"verify-swipe-too-short"'*)       publish failed ;;
+        *'"verify-disconnected"'*)          publish idle ;;
+    esac
+done

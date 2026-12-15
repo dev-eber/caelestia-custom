@@ -1,20 +1,30 @@
 # Całestia custom shell integrations
 
-One package with the custom Całestia shell integrations we run, without any
-plugin code. It is a source patch for
+One package with the custom Całestia shell integrations we run, without loading
+any plugin code. It is a source patch for
 [caelestia-kde/caelestia](https://github.com/caelestia-kde/caelestia) at
-**v2.8.0** (`f2c96d6`), plus the small root helper required by the concurrent
-hotspot feature.
+**v2.8.0** (`f2c96d6`), plus the small helpers the hotspot and lock-screen
+fingerprint integration need.
 
-The patch adds the following, all reachable from Nexus:
+Upstream discussion: https://github.com/caelestia-kde/caelestia/issues/1564
 
-![Nexus cursor page](docs/screenshots/nexus-cursor.png)
+## Screenshots
 
-![Per-monitor taskbar visibility](docs/screenshots/nexus-taskbar-per-monitor.png)
+![Nexus cursor page](docs/screenshots/nexus-cursor-en.png)
 
-![Window animation set and live preview](docs/screenshots/window-animation-page.png)
+![Per-monitor taskbar visibility](docs/screenshots/nexus-taskbar-per-monitor-en.png)
 
-![Window animation preview](docs/screenshots/window-animation-preview.png)
+![Window animation set and live preview](docs/screenshots/window-animation-page-en.png)
+
+![Window animation preview](docs/screenshots/window-animation-preview-en.png)
+
+![Lock screen fingerprint view](docs/screenshots/lockscreen-fingerprint-en.png)
+
+![Lock screen password view](docs/screenshots/lockscreen-password-en.png)
+
+![Right-hand OSD controls](docs/screenshots/osd-controls-en.png)
+
+![OSD output menu](docs/screenshots/osd-output-menu-en.png)
 
 ## Features
 
@@ -52,6 +62,50 @@ It writes a per-screen `excludedScreens` override through
 `GlobalConfig.forScreen(...).bar`, leaving the global bar list and the other
 monitors alone.
 
+### Right-hand OSD controls built into the shell
+
+The volume and output-device controls, microphone and source controls, brightness
+slider, light/dark switch and night-mode button are built-in shell components
+(`shell/modules/osd/OutputSelector.qml`, `MicControls.qml`,
+`BrightnessControls.qml`, wired in `Content.qml`). The OSD no longer loads QML
+from the `caelestia-osd-controls` plugin folder; it works without that plugin.
+
+A menu opened from the OSD keeps the panel alive: `Content.qml` exposes
+`popupOpen`, the OSD wrapper reads it as `contentPopupOpen`, the pointer-tracking
+guards in `modules/drawers/Interactions.qml` keep the panel open, and
+`modules/drawers/ContentWindow.qml` captures the full input region while the
+menu extends beyond the panel. `FilledSlider.qml` gained the background and
+bottom-radius properties the capsule layout uses.
+
+The plugin's separate bar-widget/popout variant is not part of this package.
+
+### Lock screen fingerprint bridge
+
+The Plasma lock-screen package under
+`src/kde/shells/caelestia.desktop/contents/lockscreen` now has:
+
+- a large fingerprint sensor button that morphs into the segmented password
+  field on a click or a key press, and morphs back when a read fails;
+- a success check that plays before the unlock animation;
+- a keyboard-layout badge in the password row (click it to switch layouts);
+- a fingerprint availability probe instead of relying on the lock screen's
+  single PAM attempt.
+
+The lock-screen process cannot see fprintd's verification result, so the package
+includes two user services. They are installed by `./install.sh --fprint`:
+
+- `fprint-state-bridge` publishes fprintd `VerifyStatus` changes for the pill's
+  fail/success morphs to `${XDG_CACHE_HOME:-$HOME/.cache}/caelestia/fprint-state`.
+- `fprint-unlock-listener` keeps fingerprint verification running while the
+  session is locked, unlocks every locked session of the user on a match, and
+  publishes sensor availability to
+  `${XDG_CACHE_HOME:-$HOME/.cache}/caelestia/fprint-available`.
+
+The helpers live in [`helpers/fprint/`](helpers/fprint) and need `fprintd` with
+an enrolled print. Without them the lock screen falls back to password
+authentication. The fetch card was removed from the lock-screen layout as part
+of this customization.
+
 ### Notifications activate on click by default
 
 `notifications.actionOnClick` now defaults to `true`, and the notification cards,
@@ -85,13 +139,15 @@ Dock hover previews use a pure black surface when
 
 ### Russian localization
 
-The `.ts` and rebuilt `.qm` catalogue contain the new strings. The `qm` was
-generated with `lrelease6` from the shell's 2.8.0 catalogue.
+The `.ts` and rebuilt `.qm` catalogue contain the new strings, including the OSD
+control tooltips and night-mode notification. The `qm` was generated with
+`lrelease6` from the shell's 2.8.0 catalogue.
 
 ## Install
 
 The package is a source patch, because several parts (the cursor bridge, the
-hotspot device selection) change C++ and need the shell to be rebuilt.
+hotspot device selection, the lock-screen package) change C++ or files outside
+the Quickshell shell tree and need a rebuild.
 
 ```bash
 git clone https://github.com/caelestia-kde/caelestia
@@ -110,7 +166,8 @@ The helper script wraps the same steps:
 ```
 
 It refuses to apply the patch when `git apply --check` fails; rebuild it against
-the shell version you are running instead of forcing it.
+the shell version you are running instead of forcing it. The build deploys the
+lock-screen package into `~/.local/share/plasma/shells/caelestia.desktop`.
 
 ### Hotspot helper
 
@@ -130,35 +187,50 @@ driver that exposes an AP+STA interface combination. It is a reference
 implementation of the feature; the root-helper auto-install in it currently
 uses `pacman` and is Arch-specific.
 
+### Lock-screen fingerprint services
+
+```bash
+./install.sh --source ~/caelestia --fprint
+```
+
+installs the two scripts under `~/.local/bin` and their user units under
+`~/.config/systemd/user`, then enables both services. The scripts can also be
+installed by hand from [`helpers/fprint/`](helpers/fprint).
+
 ## Testing
 
 On a clean `f2c96d6` checkout with the patch applied, the fast suite passes:
 
 ```text
-Summary: 124 passed, 0 failed, 13 skipped of 124 run test file(s)
+Summary: 126 passed, 0 failed, 13 skipped of 126 run test file(s)
 ```
 
-New coverage: `tests/test_cursor_settings.sh`, `tests/test_yandex_music.sh`.
-Updated coverage: `tests/test_hotspot_toggle.sh`, `tests/test_notif_click_activate.sh`.
+New coverage: `tests/test_cursor_settings.sh`, `tests/test_yandex_music.sh`,
+`tests/test_osd_controls.sh`, `tests/test_lockscreen_fprint.sh`.
+Updated coverage: `tests/test_hotspot_toggle.sh`,
+`tests/test_notif_click_activate.sh`, `tests/test_lock_password_reveal.sh`.
 
 ## Notes for upstream review
 
-- No plugins are bundled. Everything here is shell code; the installed plugin
-  set was deliberately left out.
+- No plugins are bundled and no plugin folder is loaded for the OSD controls.
+  The shell-side changes replace the plugin's core hooks.
 - The patch is one combined diff because the repository is meant as a single
   package. The features touch independent areas and can be split into separate
   PRs against `dev` if any of them are wanted.
-- The hotspot's shell side intentionally delegates to an external root helper.
-  The helper and sudoers rule are included for completeness; a distro-neutral
-  upstream implementation would need a different packaging story.
+- The hotspot's shell side and the lock-screen fingerprint bridge intentionally
+  delegate to external helpers. They are included for completeness; upstream
+  would need a distro-neutral packaging story.
+- Sensor hardware enablement (patched libfprint, udev/PAM rules) and the SDDM
+  login screen are not part of this package.
 - Personal configuration (`shell.json`, keybinds, wallpapers) is not included.
 
 ## Repository layout
 
 | Path | Purpose |
 |---|---|
-| `caelestia-2.8.0-custom.patch` | All shell changes, including new files, tests and Russian catalogue |
-| `install.sh` | Applies the patch to a shell checkout and optionally builds/restarts |
+| `caelestia-2.8.0-custom.patch` | All shell and lock-screen changes, including new files, tests and Russian catalogue |
+| `install.sh` | Applies the patch and optionally installs helpers, builds and restarts |
 | `helpers/dsh-hotspot` | Root helper for the concurrent hotspot |
 | `helpers/90-caelestia-hotspot.sudoers.example` | Sudoers rule example |
-| `docs/screenshots/` | Screenshots used in this README |
+| `helpers/fprint/` | Lock-screen fingerprint state bridge and unlock listener units |
+| `docs/screenshots/` | English screenshots used in this README |
