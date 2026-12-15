@@ -6,7 +6,7 @@
 **v2.8.0** (`f2c96d6`) и небольшие хелперы, нужные для хот-спота и разблокировки
 по отпечатку.
 
-Обсуждение в upstream: https://github.com/caelestia-kde/caelestia/issues/1564
+Pull request в upstream: https://github.com/caelestia-kde/caelestia/pull/1577
 
 ## Скриншоты
 

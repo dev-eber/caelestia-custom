@@ -6,7 +6,7 @@ any plugin code. It is a source patch for
 **v2.8.0** (`f2c96d6`), plus the small helpers the hotspot and lock-screen
 fingerprint integration need.
 
-Upstream discussion: https://github.com/caelestia-kde/caelestia/issues/1564
+Upstream pull request: https://github.com/caelestia-kde/caelestia/pull/1577
 
 ## Screenshots
 
