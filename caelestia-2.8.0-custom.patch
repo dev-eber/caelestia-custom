@@ -1,5 +1,5 @@
 diff --git a/shell/components/controls/FilledSlider.qml b/shell/components/controls/FilledSlider.qml
-index 5711371..bf940c3 100644
+index 57113713..bf940c3f 100644
 --- a/shell/components/controls/FilledSlider.qml
 +++ b/shell/components/controls/FilledSlider.qml
 @@ -15,12 +15,16 @@ Slider {
@@ -38,7 +38,7 @@ index 5711371..bf940c3 100644
                  font: moving ? Tokens.font.body.small : Tokens.font.icon.medium
  
 diff --git a/shell/components/controls/Menu.qml b/shell/components/controls/Menu.qml
-index 3d7be04..4c5cecb 100644
+index 3d7be042..4c5cecb7 100644
 --- a/shell/components/controls/Menu.qml
 +++ b/shell/components/controls/Menu.qml
 @@ -583,12 +583,24 @@ MouseArea {
@@ -67,7 +67,7 @@ index 3d7be04..4c5cecb 100644
                      color: Colours.palette.m3onSurfaceVariant
                  }
 diff --git a/shell/components/controls/MenuItem.qml b/shell/components/controls/MenuItem.qml
-index 0db7153..5b8b52e 100644
+index 0db71538..5b8b52e0 100644
 --- a/shell/components/controls/MenuItem.qml
 +++ b/shell/components/controls/MenuItem.qml
 @@ -5,6 +5,8 @@ import QtQuick
@@ -80,7 +80,7 @@ index 0db7153..5b8b52e 100644
      property string activeIcon: icon
      property string activeText: text
 diff --git a/shell/components/controls/SplitButton.qml b/shell/components/controls/SplitButton.qml
-index 8220f27..4d28ab2 100644
+index 8220f276..4d28ab24 100644
 --- a/shell/components/controls/SplitButton.qml
 +++ b/shell/components/controls/SplitButton.qml
 @@ -27,6 +27,7 @@ Row {
@@ -115,7 +115,7 @@ index 8220f27..4d28ab2 100644
                  text: root.active?.activeIcon ?? root.fallbackIcon
                  color: root.disabled ? Colours.disabledContent : root.textColour
 diff --git a/shell/modules/ServiceLoader.qml b/shell/modules/ServiceLoader.qml
-index b06dc06..fccbafb 100644
+index b06dc066..fccbafbf 100644
 --- a/shell/modules/ServiceLoader.qml
 +++ b/shell/modules/ServiceLoader.qml
 @@ -7,6 +7,7 @@ Scope {
@@ -127,7 +127,7 @@ index b06dc06..fccbafb 100644
  
      Timer {
 diff --git a/shell/modules/bar/popouts/DockHover.qml b/shell/modules/bar/popouts/DockHover.qml
-index 8ca1a2a..7a44415 100644
+index 8ca1a2a8..7a44415e 100644
 --- a/shell/modules/bar/popouts/DockHover.qml
 +++ b/shell/modules/bar/popouts/DockHover.qml
 @@ -50,7 +50,7 @@ StyledRect {
@@ -149,7 +149,7 @@ index 8ca1a2a..7a44415 100644
  
                              WindowPreview {
 diff --git a/shell/modules/drawers/ContentWindow.qml b/shell/modules/drawers/ContentWindow.qml
-index 5f5c202..7cd6bfb 100644
+index 5f5c202a..7cd6bfbe 100644
 --- a/shell/modules/drawers/ContentWindow.qml
 +++ b/shell/modules/drawers/ContentWindow.qml
 @@ -58,7 +58,7 @@ StyledWindow {
@@ -162,7 +162,7 @@ index 5f5c202..7cd6bfb 100644
      // The sidebar is the only thing open and it is pinned (or one of the shell's
      // file dialogs is up): take input only over the panels, not the whole screen,
 diff --git a/shell/modules/drawers/Interactions.qml b/shell/modules/drawers/Interactions.qml
-index f6a9bc1..3035052 100644
+index f6a9bc15..30350526 100644
 --- a/shell/modules/drawers/Interactions.qml
 +++ b/shell/modules/drawers/Interactions.qml
 @@ -223,7 +223,7 @@ CustomMouseArea {
@@ -215,7 +215,7 @@ index f6a9bc1..3035052 100644
                      root.panels.osd.hovered = false;
                  }
 diff --git a/shell/modules/nexus/PageCompRegistry.qml b/shell/modules/nexus/PageCompRegistry.qml
-index 46ec273..81dcc33 100644
+index 46ec273c..81dcc331 100644
 --- a/shell/modules/nexus/PageCompRegistry.qml
 +++ b/shell/modules/nexus/PageCompRegistry.qml
 @@ -132,6 +132,17 @@ QtObject {
@@ -237,7 +237,7 @@ index 46ec273..81dcc33 100644
                  key: "performance"
                  label: qsTr("Performance")
 diff --git a/shell/modules/nexus/PageRowIndex.qml b/shell/modules/nexus/PageRowIndex.qml
-index 04a9927..d9cd546 100644
+index 04a99275..d9cd5466 100644
 --- a/shell/modules/nexus/PageRowIndex.qml
 +++ b/shell/modules/nexus/PageRowIndex.qml
 @@ -1176,6 +1176,27 @@ QtObject {
@@ -283,7 +283,7 @@ index 04a9927..d9cd546 100644
              label: qsTr("Gap Between Windows"),
              description: qsTr("Space between tiled windows"),
 diff --git a/shell/modules/nexus/common/SelectRow.qml b/shell/modules/nexus/common/SelectRow.qml
-index eed79ed..c0a83fc 100644
+index eed79edc..c0a83fc6 100644
 --- a/shell/modules/nexus/common/SelectRow.qml
 +++ b/shell/modules/nexus/common/SelectRow.qml
 @@ -21,8 +21,12 @@ ConnectedRect {
@@ -316,7 +316,7 @@ index eed79ed..c0a83fc 100644
      }
  }
 diff --git a/shell/modules/nexus/pages/ServicesPage.qml b/shell/modules/nexus/pages/ServicesPage.qml
-index 76da77c..70cb506 100644
+index 76da77c4..70cb5061 100644
 --- a/shell/modules/nexus/pages/ServicesPage.qml
 +++ b/shell/modules/nexus/pages/ServicesPage.qml
 @@ -88,7 +88,10 @@ PageBase {
@@ -332,7 +332,7 @@ index 76da77c..70cb506 100644
              MenuItem {
                  required property string modelData
 diff --git a/shell/modules/nexus/pages/desktop/KrohnkitePage.qml b/shell/modules/nexus/pages/desktop/KrohnkitePage.qml
-index 180ddd8..f198a74 100644
+index 180ddd8f..f198a740 100644
 --- a/shell/modules/nexus/pages/desktop/KrohnkitePage.qml
 +++ b/shell/modules/nexus/pages/desktop/KrohnkitePage.qml
 @@ -11,6 +11,7 @@ import qs.components
@@ -580,7 +580,7 @@ index 180ddd8..f198a74 100644
              layout: Config.general.krohnkiteLastLayout
 diff --git a/shell/modules/nexus/pages/desktop/WindowAnimationPreview.qml b/shell/modules/nexus/pages/desktop/WindowAnimationPreview.qml
 new file mode 100644
-index 0000000..404044f
+index 00000000..404044f8
 --- /dev/null
 +++ b/shell/modules/nexus/pages/desktop/WindowAnimationPreview.qml
 @@ -0,0 +1,452 @@
@@ -1038,7 +1038,7 @@ index 0000000..404044f
 +}
 diff --git a/shell/modules/nexus/pages/desktop/WindowAnimationSets.js b/shell/modules/nexus/pages/desktop/WindowAnimationSets.js
 new file mode 100644
-index 0000000..32e4272
+index 00000000..32e4272c
 --- /dev/null
 +++ b/shell/modules/nexus/pages/desktop/WindowAnimationSets.js
 @@ -0,0 +1,72 @@
@@ -1115,7 +1115,7 @@ index 0000000..32e4272
 +    return "none";
 +}
 diff --git a/shell/modules/nexus/pages/network/HotspotPage.qml b/shell/modules/nexus/pages/network/HotspotPage.qml
-index 56187db..d874d5e 100644
+index 56187db0..d874d5e9 100644
 --- a/shell/modules/nexus/pages/network/HotspotPage.qml
 +++ b/shell/modules/nexus/pages/network/HotspotPage.qml
 @@ -71,7 +71,7 @@ PageBase {
@@ -1128,7 +1128,7 @@ index 56187db..d874d5e 100644
              font: Tokens.font.body.small
              wrapMode: Text.WordWrap
 diff --git a/shell/modules/nexus/pages/panels/TaskbarPanel.qml b/shell/modules/nexus/pages/panels/TaskbarPanel.qml
-index f46e083..b162d42 100644
+index f46e083f..b162d42e 100644
 --- a/shell/modules/nexus/pages/panels/TaskbarPanel.qml
 +++ b/shell/modules/nexus/pages/panels/TaskbarPanel.qml
 @@ -45,7 +45,10 @@ PageBase {
@@ -1204,7 +1204,7 @@ index f46e083..b162d42 100644
                          screenConfig.bar.resetOption("position");
 diff --git a/shell/modules/nexus/pages/wallandstyle/CursorPage.qml b/shell/modules/nexus/pages/wallandstyle/CursorPage.qml
 new file mode 100644
-index 0000000..4e69ddf
+index 00000000..4e69ddf0
 --- /dev/null
 +++ b/shell/modules/nexus/pages/wallandstyle/CursorPage.qml
 @@ -0,0 +1,125 @@
@@ -1334,7 +1334,7 @@ index 0000000..4e69ddf
 +    }
 +}
 diff --git a/shell/modules/notifications/Notification.qml b/shell/modules/notifications/Notification.qml
-index 224702d..b58d5db 100644
+index 224702da..b58d5db5 100644
 --- a/shell/modules/notifications/Notification.qml
 +++ b/shell/modules/notifications/Notification.qml
 @@ -94,7 +94,7 @@ StyledRect {
@@ -1348,7 +1348,7 @@ index 224702d..b58d5db 100644
  
 diff --git a/shell/modules/osd/BrightnessControls.qml b/shell/modules/osd/BrightnessControls.qml
 new file mode 100644
-index 0000000..33bc75d
+index 00000000..33bc75d3
 --- /dev/null
 +++ b/shell/modules/osd/BrightnessControls.qml
 @@ -0,0 +1,150 @@
@@ -1503,7 +1503,7 @@ index 0000000..33bc75d
 +    }
 +}
 diff --git a/shell/modules/osd/Content.qml b/shell/modules/osd/Content.qml
-index 3ea31f3..766ae87 100644
+index 3ea31f3b..766ae87b 100644
 --- a/shell/modules/osd/Content.qml
 +++ b/shell/modules/osd/Content.qml
 @@ -21,6 +21,10 @@ Item {
@@ -1695,7 +1695,7 @@ index 3ea31f3..766ae87 100644
  }
 diff --git a/shell/modules/osd/MicControls.qml b/shell/modules/osd/MicControls.qml
 new file mode 100644
-index 0000000..5eddd4f
+index 00000000..5eddd4f5
 --- /dev/null
 +++ b/shell/modules/osd/MicControls.qml
 @@ -0,0 +1,184 @@
@@ -1885,7 +1885,7 @@ index 0000000..5eddd4f
 +}
 diff --git a/shell/modules/osd/OutputSelector.qml b/shell/modules/osd/OutputSelector.qml
 new file mode 100644
-index 0000000..1163bc9
+index 00000000..1163bc98
 --- /dev/null
 +++ b/shell/modules/osd/OutputSelector.qml
 @@ -0,0 +1,146 @@
@@ -2036,7 +2036,7 @@ index 0000000..1163bc9
 +
 +}
 diff --git a/shell/modules/osd/Wrapper.qml b/shell/modules/osd/Wrapper.qml
-index 1935872..47fb6bf 100644
+index 19358724..47fb6bf2 100644
 --- a/shell/modules/osd/Wrapper.qml
 +++ b/shell/modules/osd/Wrapper.qml
 @@ -13,6 +13,7 @@ Item {
@@ -2057,7 +2057,7 @@ index 1935872..47fb6bf 100644
          }
      }
 diff --git a/shell/modules/sidebar/NotifGroupList.qml b/shell/modules/sidebar/NotifGroupList.qml
-index 689b694..55b3820 100644
+index 689b6943..55b38204 100644
 --- a/shell/modules/sidebar/NotifGroupList.qml
 +++ b/shell/modules/sidebar/NotifGroupList.qml
 @@ -70,7 +70,7 @@ LazyListView {
@@ -2070,7 +2070,7 @@ index 689b694..55b3820 100644
              allowExpandGesture: false
              enabled: root.expanded && !(modelData?.closed ?? true)
 diff --git a/shell/modules/sidebar/NotifSwipeDelegate.qml b/shell/modules/sidebar/NotifSwipeDelegate.qml
-index d201759..a5ce746 100644
+index d2017592..a5ce7469 100644
 --- a/shell/modules/sidebar/NotifSwipeDelegate.qml
 +++ b/shell/modules/sidebar/NotifSwipeDelegate.qml
 @@ -19,7 +19,7 @@ MouseArea {
@@ -2083,7 +2083,7 @@ index d201759..a5ce746 100644
      preventStealing: root.preventStealingDrag
      enabled: !root.closed
 diff --git a/shell/plugin/src/Caelestia/Config/appearanceconfig.hpp b/shell/plugin/src/Caelestia/Config/appearanceconfig.hpp
-index 37b6b61..1a8ae10 100644
+index 37b6b613..1a8ae107 100644
 --- a/shell/plugin/src/Caelestia/Config/appearanceconfig.hpp
 +++ b/shell/plugin/src/Caelestia/Config/appearanceconfig.hpp
 @@ -342,6 +342,13 @@ class AppearanceConfig : public settings::ObjectNode {
@@ -2101,7 +2101,7 @@ index 37b6b61..1a8ae10 100644
  
  } // namespace caelestia::config
 diff --git a/shell/plugin/src/Caelestia/Config/notifsconfig.hpp b/shell/plugin/src/Caelestia/Config/notifsconfig.hpp
-index 1ef0d7c..184b218 100644
+index 1ef0d7cf..184b218b 100644
 --- a/shell/plugin/src/Caelestia/Config/notifsconfig.hpp
 +++ b/shell/plugin/src/Caelestia/Config/notifsconfig.hpp
 @@ -30,7 +30,7 @@ class NotifsConfig : public settings::ObjectNode {
@@ -2114,7 +2114,7 @@ index 1ef0d7c..184b218 100644
      CONFIG_PROPERTY(bool, openExpanded, false)
      CONFIG_GLOBAL_PROPERTY(QString, position, QStringLiteral("auto"))
 diff --git a/shell/plugin/src/Caelestia/Services/CMakeLists.txt b/shell/plugin/src/Caelestia/Services/CMakeLists.txt
-index 17cf03b..947beeb 100644
+index 17cf03b2..947beebd 100644
 --- a/shell/plugin/src/Caelestia/Services/CMakeLists.txt
 +++ b/shell/plugin/src/Caelestia/Services/CMakeLists.txt
 @@ -88,6 +88,8 @@ qml_module(caelestia-services
@@ -2139,7 +2139,7 @@ index 17cf03b..947beeb 100644
      ${CMAKE_CURRENT_SOURCE_DIR}/../protocols/zkde-screencast-unstable-v1.xml
      ${CMAKE_CURRENT_SOURCE_DIR}/../protocols/plasma-window-management.xml
 diff --git a/shell/plugin/src/Caelestia/Services/NmQt.cpp b/shell/plugin/src/Caelestia/Services/NmQt.cpp
-index 9c238ec..9dbfbb7 100644
+index 9c238eca..9dbfbb7f 100644
 --- a/shell/plugin/src/Caelestia/Services/NmQt.cpp
 +++ b/shell/plugin/src/Caelestia/Services/NmQt.cpp
 @@ -150,11 +150,24 @@ NetworkManager::Connection::Ptr findConnectionByName(const QString& name) {
@@ -2209,7 +2209,7 @@ index 9c238ec..9dbfbb7 100644
          if (!m_networks.isEmpty()) {
 diff --git a/shell/plugin/src/Caelestia/Services/cursorthemebridge.cpp b/shell/plugin/src/Caelestia/Services/cursorthemebridge.cpp
 new file mode 100644
-index 0000000..8e50a63
+index 00000000..8e50a637
 --- /dev/null
 +++ b/shell/plugin/src/Caelestia/Services/cursorthemebridge.cpp
 @@ -0,0 +1,314 @@
@@ -2529,7 +2529,7 @@ index 0000000..8e50a63
 +} // namespace caelestia::services
 diff --git a/shell/plugin/src/Caelestia/Services/cursorthemebridge.hpp b/shell/plugin/src/Caelestia/Services/cursorthemebridge.hpp
 new file mode 100644
-index 0000000..0042489
+index 00000000..0042489b
 --- /dev/null
 +++ b/shell/plugin/src/Caelestia/Services/cursorthemebridge.hpp
 @@ -0,0 +1,51 @@
@@ -2584,9 +2584,24 @@ index 0000000..0042489
 +};
 +
 +} // namespace caelestia::services
+diff --git a/shell/services/Audio.qml b/shell/services/Audio.qml
+index 5d0daf15..cf475bc1 100644
+--- a/shell/services/Audio.qml
++++ b/shell/services/Audio.qml
+@@ -298,7 +298,9 @@ Singleton {
+                 newStreams.push(node);
+ 
+                 const name = getStreamName(node);
+-                if (name === root.selfAppName)
++                // Plasma's volume feedback is a transient libcanberra stream. It is not
++                // an app the user controls and would otherwise flash the Now Playing list.
++                if (name === root.selfAppName || name === "libcanberra")
+                     continue;
+                 if (!seenApps.has(name)) {
+                     seenApps.add(name);
 diff --git a/shell/services/CaelestiaHotspot.qml b/shell/services/CaelestiaHotspot.qml
 new file mode 100644
-index 0000000..0e34eb8
+index 00000000..0e34eb8e
 --- /dev/null
 +++ b/shell/services/CaelestiaHotspot.qml
 @@ -0,0 +1,137 @@
@@ -2729,7 +2744,7 @@ index 0000000..0e34eb8
 +}
 diff --git a/shell/services/Cursors.qml b/shell/services/Cursors.qml
 new file mode 100644
-index 0000000..bb49ac3
+index 00000000..bb49ac30
 --- /dev/null
 +++ b/shell/services/Cursors.qml
 @@ -0,0 +1,54 @@
@@ -2788,7 +2803,7 @@ index 0000000..bb49ac3
 +    Component.onCompleted: root.apply(true)
 +}
 diff --git a/shell/services/HotspotSwitch.qml b/shell/services/HotspotSwitch.qml
-index c8c451e..1c56b57 100644
+index c8c451e5..1c56b57b 100644
 --- a/shell/services/HotspotSwitch.qml
 +++ b/shell/services/HotspotSwitch.qml
 @@ -11,7 +11,7 @@ import qs.utils
@@ -2801,7 +2816,7 @@ index c8c451e..1c56b57 100644
      function toggle(): void {
          if (root.controller.busy)
 diff --git a/shell/services/Nmcli.qml b/shell/services/Nmcli.qml
-index cffc951..ed45aa3 100644
+index cffc9512..ed45aa39 100644
 --- a/shell/services/Nmcli.qml
 +++ b/shell/services/Nmcli.qml
 @@ -6,6 +6,7 @@ import Quickshell
@@ -2824,7 +2839,7 @@ index cffc951..ed45aa3 100644
      property list<string> savedConnections: NmQt.savedConnections
      property list<string> savedConnectionSsids: NmQt.savedConnectionSsids
 diff --git a/shell/services/Players.qml b/shell/services/Players.qml
-index 83901b8..c2d5daa 100644
+index 83901b80..c2d5daa2 100644
 --- a/shell/services/Players.qml
 +++ b/shell/services/Players.qml
 @@ -16,7 +16,13 @@ Singleton {
@@ -4213,7 +4228,7 @@ z{AjM7zW*JojwG5Os6q#O6f$;(m}f;FI|EfMxb!L@ubc$W<Dd;-!wX&BFz8Y`@PII;
 unXEY=2W_8tm~Fk(_Rf23M_IS`K4Fs)+0OWrEnj5%<4a6R+qnhU#rXhl34Z7R
 
 diff --git a/shell/translations/caelestia_ru.ts b/shell/translations/caelestia_ru.ts
-index 1062f75..18163d6 100644
+index 1062f75d..18163d63 100644
 --- a/shell/translations/caelestia_ru.ts
 +++ b/shell/translations/caelestia_ru.ts
 @@ -470,7 +470,7 @@
@@ -10196,7 +10211,7 @@ index 1062f75..18163d6 100644
 +</context>
  </TS>
 diff --git a/src/kde/shells/caelestia.desktop/contents/lockscreen/LockScreenUi.qml b/src/kde/shells/caelestia.desktop/contents/lockscreen/LockScreenUi.qml
-index f88dfcb..8324060 100644
+index f88dfcbf..8324060e 100644
 --- a/src/kde/shells/caelestia.desktop/contents/lockscreen/LockScreenUi.qml
 +++ b/src/kde/shells/caelestia.desktop/contents/lockscreen/LockScreenUi.qml
 @@ -304,20 +304,19 @@ Item {
@@ -10328,7 +10343,7 @@ index f88dfcb..8324060 100644
                      clError: lockScreenUi.clError
                      clSurfaceContainer: lockScreenUi.clCardBg
 diff --git a/src/kde/shells/caelestia.desktop/contents/lockscreen/components/AuthHandler.qml b/src/kde/shells/caelestia.desktop/contents/lockscreen/components/AuthHandler.qml
-index eef4f79..31cf0fa 100644
+index eef4f790..31cf0fa5 100644
 --- a/src/kde/shells/caelestia.desktop/contents/lockscreen/components/AuthHandler.qml
 +++ b/src/kde/shells/caelestia.desktop/contents/lockscreen/components/AuthHandler.qml
 @@ -44,6 +44,7 @@ Item {
@@ -10340,7 +10355,7 @@ index eef4f79..31cf0fa 100644
      signal clearPasswordRequested()
      signal notificationRepeated()
 diff --git a/src/kde/shells/caelestia.desktop/contents/lockscreen/components/CaelestiafetchCard.qml b/src/kde/shells/caelestia.desktop/contents/lockscreen/components/CaelestiafetchCard.qml
-index 4bf8ef2..63c97a7 100644
+index 4bf8ef2e..63c97a79 100644
 --- a/src/kde/shells/caelestia.desktop/contents/lockscreen/components/CaelestiafetchCard.qml
 +++ b/src/kde/shells/caelestia.desktop/contents/lockscreen/components/CaelestiafetchCard.qml
 @@ -32,6 +32,12 @@ Rectangle {
@@ -10380,7 +10395,7 @@ index 4bf8ef2..63c97a7 100644
                  }
              }
 diff --git a/src/kde/shells/caelestia.desktop/contents/lockscreen/components/ClockWidget.qml b/src/kde/shells/caelestia.desktop/contents/lockscreen/components/ClockWidget.qml
-index d499e47..3f0db21 100644
+index d499e47d..3f0db210 100644
 --- a/src/kde/shells/caelestia.desktop/contents/lockscreen/components/ClockWidget.qml
 +++ b/src/kde/shells/caelestia.desktop/contents/lockscreen/components/ClockWidget.qml
 @@ -34,7 +34,7 @@ ColumnLayout {
@@ -10420,7 +10435,7 @@ index d499e47..3f0db21 100644
              id: minutes
              anchors.right: parent.right
 diff --git a/src/kde/shells/caelestia.desktop/contents/lockscreen/components/PasswordPill.qml b/src/kde/shells/caelestia.desktop/contents/lockscreen/components/PasswordPill.qml
-index 9ac95e0..5331b4c 100644
+index 9ac95e05..5331b4c4 100644
 --- a/src/kde/shells/caelestia.desktop/contents/lockscreen/components/PasswordPill.qml
 +++ b/src/kde/shells/caelestia.desktop/contents/lockscreen/components/PasswordPill.qml
 @@ -5,6 +5,8 @@ import QtQuick.Layouts
@@ -10893,7 +10908,7 @@ index 9ac95e0..5331b4c 100644
          }
 diff --git a/src/kde/shells/caelestia.desktop/contents/lockscreen/components/SegmentShape.qml b/src/kde/shells/caelestia.desktop/contents/lockscreen/components/SegmentShape.qml
 new file mode 100644
-index 0000000..c604325
+index 00000000..c6043259
 --- /dev/null
 +++ b/src/kde/shells/caelestia.desktop/contents/lockscreen/components/SegmentShape.qml
 @@ -0,0 +1,46 @@
@@ -10944,7 +10959,7 @@ index 0000000..c604325
 +    }
 +}
 diff --git a/src/kde/shells/caelestia.desktop/contents/lockscreen/scripts/sysinfo.py b/src/kde/shells/caelestia.desktop/contents/lockscreen/scripts/sysinfo.py
-index 6a9a32f..140472e 100644
+index 6a9a32fe..140472e4 100644
 --- a/src/kde/shells/caelestia.desktop/contents/lockscreen/scripts/sysinfo.py
 +++ b/src/kde/shells/caelestia.desktop/contents/lockscreen/scripts/sysinfo.py
 @@ -68,11 +68,13 @@ def main() -> None:
@@ -10970,9 +10985,36 @@ index 6a9a32f..140472e 100644
          "id":       logo_id,
          "logoPath": logo_path,
      }))
+diff --git a/tests/test_audio_stream_filter.sh b/tests/test_audio_stream_filter.sh
+new file mode 100755
+index 00000000..490aae7b
+--- /dev/null
++++ b/tests/test_audio_stream_filter.sh
+@@ -0,0 +1,21 @@
++#!/usr/bin/env bash
++# suite: fast
++
++set -uo pipefail
++
++source "$(dirname "${BASH_SOURCE[0]}")/helpers.sh"
++
++REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
++AUDIO="$REPO_ROOT/shell/services/Audio.qml"
++
++test_volume_feedback_is_not_an_app_stream() {
++    local qml
++    qml="$(cat "$AUDIO")"
++
++    assert_contains "$qml" 'name === "libcanberra"' \
++        "Plasma's transient volume feedback should not enter the app-stream list"
++    assert_contains "$qml" 'if (name === root.selfAppName || name === "libcanberra")' \
++        "the shell's own sounds and Plasma feedback should both be filtered"
++}
++
++run_tests
 diff --git a/tests/test_cursor_settings.sh b/tests/test_cursor_settings.sh
 new file mode 100755
-index 0000000..5b50aa6
+index 00000000..5b50aa6b
 --- /dev/null
 +++ b/tests/test_cursor_settings.sh
 @@ -0,0 +1,110 @@
@@ -11087,7 +11129,7 @@ index 0000000..5b50aa6
 +
 +run_tests
 diff --git a/tests/test_hotspot_toggle.sh b/tests/test_hotspot_toggle.sh
-index 78aedaf..8d7bf6d 100755
+index 78aedaf9..8d7bf6d9 100755
 --- a/tests/test_hotspot_toggle.sh
 +++ b/tests/test_hotspot_toggle.sh
 @@ -15,24 +15,24 @@ test_every_hotspot_setting_reader_uses_global_config() {
@@ -11143,7 +11185,7 @@ index 78aedaf..8d7bf6d 100755
  
  test_the_password_rule_has_one_definition() {
 diff --git a/tests/test_lock_password_reveal.sh b/tests/test_lock_password_reveal.sh
-index 08b58f7..4580425 100644
+index 08b58f79..45804252 100644
 --- a/tests/test_lock_password_reveal.sh
 +++ b/tests/test_lock_password_reveal.sh
 @@ -57,7 +57,7 @@ test_the_password_pill_restores_input_focus() {
@@ -11157,7 +11199,7 @@ index 08b58f7..4580425 100644
  test_reopening_the_lockscreen_restores_input_focus() {
 diff --git a/tests/test_lockscreen_fprint.sh b/tests/test_lockscreen_fprint.sh
 new file mode 100755
-index 0000000..a51b398
+index 00000000..a51b3980
 --- /dev/null
 +++ b/tests/test_lockscreen_fprint.sh
 @@ -0,0 +1,51 @@
@@ -11213,7 +11255,7 @@ index 0000000..a51b398
 +
 +run_tests
 diff --git a/tests/test_notif_click_activate.sh b/tests/test_notif_click_activate.sh
-index 641d24f..7228ac3 100755
+index 641d24f5..7228ac3b 100755
 --- a/tests/test_notif_click_activate.sh
 +++ b/tests/test_notif_click_activate.sh
 @@ -9,6 +9,15 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -11234,7 +11276,7 @@ index 641d24f..7228ac3 100755
      local content
 diff --git a/tests/test_osd_controls.sh b/tests/test_osd_controls.sh
 new file mode 100755
-index 0000000..3471425
+index 00000000..34714257
 --- /dev/null
 +++ b/tests/test_osd_controls.sh
 @@ -0,0 +1,68 @@
@@ -11308,7 +11350,7 @@ index 0000000..3471425
 +run_tests
 diff --git a/tests/test_yandex_music.sh b/tests/test_yandex_music.sh
 new file mode 100755
-index 0000000..dbe802c
+index 00000000..dbe802c8
 --- /dev/null
 +++ b/tests/test_yandex_music.sh
 @@ -0,0 +1,40 @@

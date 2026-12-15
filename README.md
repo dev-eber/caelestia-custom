@@ -6,7 +6,18 @@ any plugin code. It is a source patch for
 **v2.8.0** (`f2c96d6`), plus the small helpers the hotspot and lock-screen
 fingerprint integration need.
 
-Upstream pull request: https://github.com/caelestia-kde/caelestia/pull/1577
+Upstream pull requests (split per feature):
+
+- [Cursor theme per light/dark mode](https://github.com/caelestia-kde/caelestia/pull/1578)
+- [Window animation presets](https://github.com/caelestia-kde/caelestia/pull/1579)
+- [Per-monitor taskbar visibility](https://github.com/caelestia-kde/caelestia/pull/1580)
+- [Built-in right-hand OSD controls](https://github.com/caelestia-kde/caelestia/pull/1581)
+- [Lock-screen fingerprint bridge](https://github.com/caelestia-kde/caelestia/pull/1582)
+- [Activate notifications on click](https://github.com/caelestia-kde/caelestia/pull/1583)
+- [Concurrent Wi-Fi hotspot](https://github.com/caelestia-kde/caelestia/pull/1584)
+- [Yandex Music](https://github.com/caelestia-kde/caelestia/pull/1585)
+- [Pitch-black dock hover](https://github.com/caelestia-kde/caelestia/pull/1586)
+- [Ignore transient volume feedback streams](https://github.com/caelestia-kde/caelestia/pull/1587)
 
 ## Screenshots
 
@@ -137,6 +148,14 @@ default-player menu before the player has ever run.
 Dock hover previews use a pure black surface when
 `appearance.pitchBlack` is enabled, matching the rest of the dark shell.
 
+### Transient volume feedback is hidden from the app list
+
+Plasma's volume-change feedback is a transient `libcanberra` stream. `Audio.qml`
+leaves `libcanberra` out of `Audio.appStreams`, so changing the volume no longer
+makes a temporary playback source flash in the Audio popout. The local Plasma
+setting `AudioFeedback=false` in `plasmaparc` is what silences the feedback sound
+itself and is not part of the patch.
+
 ### Russian localization
 
 The `.ts` and rebuilt `.qm` catalogue contain the new strings, including the OSD
@@ -202,11 +221,12 @@ installed by hand from [`helpers/fprint/`](helpers/fprint).
 On a clean `f2c96d6` checkout with the patch applied, the fast suite passes:
 
 ```text
-Summary: 126 passed, 0 failed, 13 skipped of 126 run test file(s)
+Summary: 127 passed, 0 failed, 13 skipped of 127 run test file(s)
 ```
 
 New coverage: `tests/test_cursor_settings.sh`, `tests/test_yandex_music.sh`,
-`tests/test_osd_controls.sh`, `tests/test_lockscreen_fprint.sh`.
+`tests/test_osd_controls.sh`, `tests/test_lockscreen_fprint.sh`,
+`tests/test_audio_stream_filter.sh`.
 Updated coverage: `tests/test_hotspot_toggle.sh`,
 `tests/test_notif_click_activate.sh`, `tests/test_lock_password_reveal.sh`.
 
@@ -214,9 +234,8 @@ Updated coverage: `tests/test_hotspot_toggle.sh`,
 
 - No plugins are bundled and no plugin folder is loaded for the OSD controls.
   The shell-side changes replace the plugin's core hooks.
-- The patch is one combined diff because the repository is meant as a single
-  package. The features touch independent areas and can be split into separate
-  PRs against `dev` if any of them are wanted.
+- The package stays a single combined diff, but upstream it is split into
+  separate per-feature/per-bug PRs (see the list at the top).
 - The hotspot's shell side and the lock-screen fingerprint bridge intentionally
   delegate to external helpers. They are included for completeness; upstream
   would need a distro-neutral packaging story.

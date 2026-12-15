@@ -6,7 +6,18 @@
 **v2.8.0** (`f2c96d6`) и небольшие хелперы, нужные для хот-спота и разблокировки
 по отпечатку.
 
-Pull request в upstream: https://github.com/caelestia-kde/caelestia/pull/1577
+Pull request'ы в upstream (разбиты по фичам):
+
+- [Тема курсора для светлого и тёмного режима](https://github.com/caelestia-kde/caelestia/pull/1578)
+- [Наборы анимаций окон](https://github.com/caelestia-kde/caelestia/pull/1579)
+- [Видимость панели задач по мониторам](https://github.com/caelestia-kde/caelestia/pull/1580)
+- [Правая OSD-панель в оболочке](https://github.com/caelestia-kde/caelestia/pull/1581)
+- [Мост отпечатка на локскрине](https://github.com/caelestia-kde/caelestia/pull/1582)
+- [Активация уведомлений кликом](https://github.com/caelestia-kde/caelestia/pull/1583)
+- [Хот-спот без разрыва Wi-Fi](https://github.com/caelestia-kde/caelestia/pull/1584)
+- [Yandex Music](https://github.com/caelestia-kde/caelestia/pull/1585)
+- [Pitch Black для подсказки дока](https://github.com/caelestia-kde/caelestia/pull/1586)
+- [Фильтр transient-источников громкости](https://github.com/caelestia-kde/caelestia/pull/1587)
 
 ## Скриншоты
 
@@ -132,6 +143,14 @@ MPRIS-идентификатор Yandex Music отображается как «
 Подсказка над доком использует чисто чёрный фон при включённом
 `appearance.pitchBlack`, как и остальная тёмная оболочка.
 
+### Временный источник громкости скрыт из списка приложений
+
+Звук изменения громкости Plasma — это transient-поток `libcanberra`. `Audio.qml`
+исключает `libcanberra` из `Audio.appStreams`, поэтому при изменении громкости
+в поповере «Аудио» больше не мелькает лишний источник воспроизведения. Локальная
+настройка `AudioFeedback=false` в `plasmaparc` отключает сам звук; она не входит
+в патч.
+
 ### Русская локализация
 
 Каталоги `.ts` и пересобранный `.qm` содержат новые строки, включая подсказки
@@ -191,19 +210,20 @@ sudo visudo -cf /etc/sudoers.d/90-caelestia-hotspot
 На чистом `f2c96d6` с применённым патчем быстрый набор тестов проходит:
 
 ```text
-Summary: 126 passed, 0 failed, 13 skipped of 126 run test file(s)
+Summary: 127 passed, 0 failed, 13 skipped of 127 run test file(s)
 ```
 
 Новые тесты: `tests/test_cursor_settings.sh`, `tests/test_yandex_music.sh`,
-`tests/test_osd_controls.sh`, `tests/test_lockscreen_fprint.sh`.
+`tests/test_osd_controls.sh`, `tests/test_lockscreen_fprint.sh`,
+`tests/test_audio_stream_filter.sh`.
 Обновлены: `tests/test_hotspot_toggle.sh`,
 `tests/test_notif_click_activate.sh`, `tests/test_lock_password_reveal.sh`.
 
 ## Для обсуждения в upstream
 
 - Плагины не включены; OSD-управление больше не загружает QML из папки плагина.
-- Патч один, потому что репозиторий задуман как единый пакет. Затрагиваемые
-  функции независимы, и при желании их можно разбить на отдельные PR в `dev`.
+- Пакет остаётся одним патчем, но в upstream он разбит на отдельные
+  per-feature/per-bug PR (см. список выше).
 - Сетевая часть хот-спота и мост отпечатка локскрина делегируют работу внешним
   хелперам; они включены для полноты, но для upstream понадобится
   дистрибутив-нейтральная упаковка.
